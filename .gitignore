@@ -1,0 +1,32 @@
+# build artifacts
+build/
+*.o
+*.elf
+*.map
+*.hex
+*.bin
+
+# tools / venv
+tools/
+
+# logs
+*.log
+*.err
+gateway.err
+gateway.log
+
+# python cache
+__pycache__/
+*.pyc
+
+# data (可再生成)
+*.npy
+gateway/data/
+
+# 环境变量 / 密钥（含真实凭据，禁止提交）
+.env
+.env.local
+deploy/mosquitto/passwd
+
+# 本地 Windows 启动脚本（含个人路径）
+*.bat

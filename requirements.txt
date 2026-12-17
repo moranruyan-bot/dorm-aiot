@@ -1,0 +1,16 @@
+# ===== 端-边-云 AI 分级推理系统 · Python 依赖 =====
+# 安装：pip install -r requirements.txt
+
+# 边缘网关（串口 ↔ MQTT）
+paho-mqtt>=2.0
+pyserial>=3.5
+
+# 云端服务（落库 / 模型 / Web）
+PyMySQL>=1.1
+fastapi>=0.110
+uvicorn>=0.29
+
+# 模型训练与量化（PC 端）
+numpy>=1.26
+scipy>=1.11
+xgboost>=2.0

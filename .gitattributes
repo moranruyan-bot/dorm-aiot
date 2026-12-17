@@ -1,0 +1,13 @@
+# 统一换行符处理（避免跨平台 CRLF/LF 混乱）
+* text=auto eol=lf
+
+# Windows 批处理交给 git 原样处理（GBK 编码 + CRLF，禁止转换）
+*.bat -text
+
+# 二进制文件不做文本转换
+*.docx -text
+*.npy -text
+*.npz -text
+*.ubj -text
+*.png -text
+*.jpg -text

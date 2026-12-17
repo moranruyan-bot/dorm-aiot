@@ -1,0 +1,75 @@
+# 端-边-云 AI 分级推理系统 · 云端一键部署
+#
+# 使用：
+#   cp .env.example .env          # 填写凭据
+#   make mqtt-passwd              # 生成 MQTT 鉴权密码文件
+#   docker compose up -d --build  # 启动 mosquitto + mysql + 4 个服务
+#   访问 http://<IP>:8000
+#
+name: dorm
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.18
+    restart: always
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./deploy/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./deploy/mosquitto/passwd:/mosquitto/config/passwd:ro
+      - mosquitto-data:/mosquitto/data
+
+  mysql:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?请在 .env 中设置 DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME:-dorm}
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./deploy/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  saver:
+    build: .
+    command: python -u saver.py
+    env_file: [.env]
+    environment:
+      DB_HOST: mysql
+      MQTT_BROKER: mosquitto
+    depends_on: [mosquitto, mysql]
+    restart: always
+
+  detector:
+    build: .
+    command: python -u detector.py
+    env_file: [.env]
+    environment:
+      DB_HOST: mysql
+      MQTT_BROKER: mosquitto
+    depends_on: [mosquitto, mysql]
+    restart: always
+
+  verifier:
+    build: .
+    command: python -u verifier.py
+    env_file: [.env]
+    environment:
+      MQTT_BROKER: mosquitto
+    depends_on: [mosquitto]
+    restart: always
+
+  api:
+    build: .
+    command: python -u -m uvicorn app:app --host 0.0.0.0 --port 8000
+    env_file: [.env]
+    environment:
+      DB_HOST: mysql
+    ports:
+      - "8000:8000"
+    depends_on: [mysql]
+    restart: always
+
+volumes:
+  mosquitto-data:
+  mysql-data:
